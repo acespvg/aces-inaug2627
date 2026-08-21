@@ -166,6 +166,7 @@ export default function CyberGlobe({ onReady }: CyberGlobeProps) {
   const animFrameRef = useRef<number>(0);
   const dot3DDataRef = useRef<any[]>([]);
   const tickListenersRef = useRef<Set<(t: number) => void>>(new Set());
+  const hasCalledOnReadyRef = useRef(false);
 
   const [countriesData, setCountriesData] = useState<any>({ features: [] });
   const [dimensions, setDimensions] = useState({ width: 600, height: 600 });
@@ -449,27 +450,30 @@ export default function CyberGlobe({ onReady }: CyberGlobeProps) {
 
     animate();
 
-    // ── Hand the intro sequence everything it needs ──
-    onReady?.({
-      getCoords: (lat, lng, alt = 0.01) => {
-        const c = globeObj.getCoords(lat, lng, alt);
-        return new THREE.Vector3(c.x, c.y, c.z);
-      },
-      scene: () => scene,
-      addToScene: (obj) => root.add(obj),
-      pointOfView: (pov, ms = 1000) => globeObj.pointOfView?.(pov, ms),
-      setAutoRotate: (on) => {
-        if (controls) controls.autoRotate = on;
-      },
-      onTick: (cb: (time: number) => void) => {
-        tickListenersRef.current.add(cb);
-        return () => {
-          tickListenersRef.current.delete(cb);
-        };
-      },
-      camera: () => globeObj.camera?.(),
-      controls: () => globeObj.controls?.(),
-    });
+    // ── Hand the intro sequence everything it needs (called once) ──
+    if (!hasCalledOnReadyRef.current) {
+      hasCalledOnReadyRef.current = true;
+      onReady?.({
+        getCoords: (lat, lng, alt = 0.01) => {
+          const c = globeObj.getCoords(lat, lng, alt);
+          return new THREE.Vector3(c.x, c.y, c.z);
+        },
+        scene: () => scene,
+        addToScene: (obj) => root.add(obj),
+        pointOfView: (pov, ms = 1000) => globeObj.pointOfView?.(pov, ms),
+        setAutoRotate: (on) => {
+          if (controls) controls.autoRotate = on;
+        },
+        onTick: (cb: (time: number) => void) => {
+          tickListenersRef.current.add(cb);
+          return () => {
+            tickListenersRef.current.delete(cb);
+          };
+        },
+        camera: () => globeObj.camera?.(),
+        controls: () => globeObj.controls?.(),
+      });
+    }
 
     return () => cancelAnimationFrame(animFrameRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps

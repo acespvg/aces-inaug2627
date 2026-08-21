@@ -1,27 +1,21 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useCallback, useState, useEffect } from "react";
-import CyberGlobeSkeleton from "./CyberGlobeSkeleton";
-import YearOverlay from "./YearOverlay";
-import LogoReveal from "./LogoReveal";
-import TimeWarpOverlay from "./TimeWarpOverlay";
-import LaunchPadScene from "./LaunchPadScene";
-import { RocketController } from "./RocketController";
+import React, { useState, useEffect, useCallback } from "react";
+import LaunchPadScene from "@/components/intro/LaunchPadScene";
+import CyberGlobe, { GlobeApi } from "@/components/intro/CyberGlobe";
+import { RocketController } from "@/components/intro/RocketController";
 import { useIntroDirector } from "@/hooks/useIntroDirector";
+import YearOverlay from "@/components/intro/YearOverlay";
+import TimeWarpOverlay from "@/components/intro/TimeWarpOverlay";
+import LogoReveal from "@/components/intro/LogoReveal";
 import { TIMELINE_STOPS } from "@/lib/timeline-data";
-import type { GlobeApi } from "./CyberGlobe";
 import { sound } from "@/lib/SoundEngine";
-
-// Dynamic import with SSR disabled for react-globe.gl
-const CyberGlobe = dynamic(() => import("./CyberGlobe"), {
-  ssr: false,
-  loading: () => <CyberGlobeSkeleton />,
-});
 
 const ROCKET_MODEL_URL = "/models/rocket.obj";
 
-// ── Ultra-Tactile 3D Master ISRO Launch Actuator / Hydraulic Punch Plunger ──
+/**
+ * Heavy 3D Physical ISRO / ACES Master Launch Actuator
+ */
 function ISROPunchButton({
   label,
   sublabel,
@@ -92,7 +86,7 @@ function ISROPunchButton({
           <div className="flex items-center gap-2.5">
             <span className={`h-3 w-3 rounded-full ${isArmed ? "bg-red-500 animate-ping shadow-[0_0_12px_#ef4444]" : "bg-amber-400"}`} />
             <span className="font-mono text-xs sm:text-sm uppercase font-black tracking-widest text-slate-200">
-              ACES ACTUATOR
+              ISRO / ACES ACTUATOR
             </span>
           </div>
           <span className={`font-mono text-[11px] sm:text-xs font-black px-3 py-1 rounded tracking-wider uppercase ${
@@ -180,25 +174,24 @@ function ISROPunchButton({
             <div className="flex h-28 w-28 sm:h-34 sm:w-34 flex-col items-center justify-center rounded-full border-2 border-red-400/50 bg-gradient-to-tr from-red-800 via-red-600 to-red-500 p-3 text-center shadow-inner">
               
               {/* Inner Pulsing Reactor Core */}
-              <div className={`flex flex-col items-center justify-center rounded-full h-full w-full ${isArmed ? "animate-pulse" : ""}`}>
-                <span className="font-mono text-base sm:text-xl font-black uppercase tracking-[0.25em] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+              <div className="flex flex-col items-center justify-center">
+                <span className="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] tracking-tight">
                   PUNCH
                 </span>
-                <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest text-red-200 mt-0.5">
-                  TO LAUNCH
+                <span className="font-mono text-[10px] sm:text-xs font-black uppercase tracking-widest text-red-100/90">
+                  LAUNCH
                 </span>
               </div>
             </div>
           </button>
         </div>
 
-        {/* Bottom Status & Instruction Label */}
+        {/* Bottom Safety Interlock Warning */}
         <div className="mt-2 text-center">
-          <p className="font-mono text-sm sm:text-base font-black uppercase tracking-wider text-white">
-            {isArmed ? "READY FOR IGNITION" : label}
-          </p>
-          <p className="font-mono text-xs text-slate-400 mt-0.5">
-            {isArmed ? "Punch the master crimson actuator to initiate liftoff!" : sublabel}
+          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+            {isArmed
+              ? "⚡ DANGER: HIGH PRESSURE IGNITION ARMED — PUNCH TO FIRE"
+              : "🔒 SAFETY COVER ENGAGED — ARMED ON TELEMETRY LOCK"}
           </p>
         </div>
       </div>
@@ -207,21 +200,26 @@ function ISROPunchButton({
 }
 
 export default function IntroExperience() {
-  // Experience Stages:
-  // 1. "launchpad" -> Full 3D Animated Launchpad with live rocket in background & console in foreground
-  // 2. "orbit"     -> 3D CyberGlobe in space with single big photo (left) & large readable UFO message (right)
   const [stage, setStage] = useState<"launchpad" | "orbit">("launchpad");
-  const [isLaunchPunched, setIsLaunchPunched] = useState<boolean>(false);
+  const [isLaunchPunched, setIsLaunchPunched] = useState(false);
+  const [checkedItems, setCheckedItems] = useState(0);
 
   const [globeApi, setGlobeApi] = useState<GlobeApi | null>(null);
   const [rocketController, setRocketController] = useState<RocketController | null>(null);
 
-  // Pre-launch checklist items
-  const [checkedItems, setCheckedItems] = useState<number>(0);
+  // Preload all 9 milestone images immediately on initial page load
+  useEffect(() => {
+    TIMELINE_STOPS.forEach((stop) => {
+      stop.photos.forEach((src) => {
+        const img = new Image();
+        img.src = src;
+      });
+    });
+  }, []);
 
+  // Sequential telemetry checklist sound and auto-progress
   useEffect(() => {
     if (stage === "launchpad" && !isLaunchPunched) {
-      sound.init();
       const interval = setInterval(() => {
         setCheckedItems((prev) => {
           if (prev < 4) {
@@ -273,12 +271,66 @@ export default function IntroExperience() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#06020c] font-sans select-none">
+      
       {/* ═══════════════════════════════════════════════════════════════ */}
-      {/* ── 1. STAGE: LIVE 3D ANIMATED LAUNCHPAD & MISSIONS CONSOLE ── */}
+      {/* ── 1. BACKGROUND: PRE-WARMED 3D CYBER GLOBE (Always Ready) ── */}
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      <div className={`absolute inset-0 transition-opacity duration-1000 ${stage === "orbit" ? "opacity-100 z-10" : "opacity-0 pointer-events-none -z-10"}`}>
+        <CyberGlobe onReady={handleGlobeReady} />
+
+        {/* Orbital Entry: Initializing Globe & Orbit Telemetry HUD */}
+        {state.stage === "orbit_entry" && (
+          <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center animate-fadeIn">
+            <div className="flex flex-col items-center gap-4 rounded-3xl border-2 border-purple-500/50 bg-black/85 p-8 sm:p-10 shadow-[0_0_80px_rgba(168,85,247,0.45)] backdrop-blur-2xl">
+              <div className="relative flex h-16 w-16 items-center justify-center">
+                <div className="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400 animate-spin" />
+                <div className="absolute inset-2 rounded-full border border-purple-400/60 animate-ping" />
+                <div className="h-4 w-4 rounded-full bg-cyan-400 shadow-[0_0_18px_#38bdf8]" />
+              </div>
+              <div className="text-center space-y-1.5">
+                <p className="font-mono text-sm sm:text-base font-black uppercase tracking-[0.25em] text-cyan-300 animate-pulse">
+                  INITIALIZING GLOBE & ORBITAL TELEMETRY...
+                </p>
+                <p className="font-mono text-xs text-purple-300/80 tracking-widest uppercase">
+                  ACQUIRING GLOBAL CYBER HUBS & LOCKING PUNE STATION
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Time Travel Warp HUD during 360° revolutions */}
+        {state.stage === "year_revolve" && (
+          <TimeWarpOverlay
+            targetYear={
+              state.revolvingTargetIndex !== null && TIMELINE_STOPS[state.revolvingTargetIndex]
+                ? TIMELINE_STOPS[state.revolvingTargetIndex].year
+                : "2018–19"
+            }
+          />
+        )}
+
+        {/* Split Year Milestone Card: 1 Large Photo on LEFT, Large Readable UFO Message on RIGHT */}
+        {state.activeStop !== null && state.stage !== "year_revolve" && (
+          <YearOverlay
+            stop={TIMELINE_STOPS[state.activeStop]}
+            currentIndex={state.activeStop}
+            totalStops={TIMELINE_STOPS.length}
+          />
+        )}
+
+        {/* 2026–27 Finale: Big Old Logo to Big New Logo with auto-redirect */}
+        {state.isFinale && state.logoPhase && (
+          <LogoReveal phase={state.logoPhase} />
+        )}
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════ */}
+      {/* ── 2. FOREGROUND: LIVE 3D ANIMATED LAUNCHPAD & CONSOLE ── */}
       {/* ═══════════════════════════════════════════════════════════════ */}
       {stage === "launchpad" && (
-        <div className="relative h-full w-full">
-          {/* Live 3D LaunchPad Scene (Runs continuously in background) */}
+        <div className="relative h-full w-full z-20 transition-opacity duration-700">
+          {/* Live 3D LaunchPad Scene */}
           <LaunchPadScene
             isLaunchTriggered={isLaunchPunched}
             onLiftoffComplete={handleLiftoffComplete}
@@ -338,63 +390,6 @@ export default function IntroExperience() {
         </div>
       )}
 
-
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      {/* ── 2. STAGE: 3D CYBER GLOBE & 360° ORBITAL TIMELINE ── */}
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      {stage === "orbit" && (
-        <div className="relative h-full w-full animate-fadeIn">
-          {/* 3D Cyber Globe in Center */}
-          <CyberGlobe onReady={handleGlobeReady} />
-
-          {/* Orbital Entry: Initializing Globe & Orbit Telemetry HUD */}
-          {state.stage === "orbit_entry" && (
-            <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center animate-fadeIn">
-              <div className="flex flex-col items-center gap-4 rounded-3xl border-2 border-purple-500/50 bg-black/85 p-8 sm:p-10 shadow-[0_0_80px_rgba(168,85,247,0.45)] backdrop-blur-2xl">
-                <div className="relative flex h-16 w-16 items-center justify-center">
-                  <div className="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400 animate-spin" />
-                  <div className="absolute inset-2 rounded-full border border-purple-400/60 animate-ping" />
-                  <div className="h-4 w-4 rounded-full bg-cyan-400 shadow-[0_0_18px_#38bdf8]" />
-                </div>
-                <div className="text-center space-y-1.5">
-                  <p className="font-mono text-sm sm:text-base font-black uppercase tracking-[0.25em] text-cyan-300 animate-pulse">
-                    INITIALIZING GLOBE & ORBITAL TELEMETRY...
-                  </p>
-                  <p className="font-mono text-xs text-purple-300/80 tracking-widest uppercase">
-                    ACQUIRING GLOBAL CYBER HUBS & LOCKING PUNE STATION
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Time Travel Warp HUD during 360° revolutions */}
-          {state.stage === "year_revolve" && (
-
-            <TimeWarpOverlay
-              targetYear={
-                state.revolvingTargetIndex !== null && TIMELINE_STOPS[state.revolvingTargetIndex]
-                  ? TIMELINE_STOPS[state.revolvingTargetIndex].year
-                  : "2018–19"
-              }
-            />
-          )}
-
-          {/* Split Year Milestone Card: 1 Large Photo on LEFT, Large Readable UFO Message on RIGHT */}
-          {state.activeStop !== null && state.stage !== "year_revolve" && (
-            <YearOverlay
-              stop={TIMELINE_STOPS[state.activeStop]}
-              currentIndex={state.activeStop}
-              totalStops={TIMELINE_STOPS.length}
-            />
-          )}
-
-          {/* 2026–27 Finale: Big Old Logo to Big New Logo with auto-redirect */}
-          {state.isFinale && state.logoPhase && (
-            <LogoReveal phase={state.logoPhase} />
-          )}
-        </div>
-      )}
     </div>
   );
 }

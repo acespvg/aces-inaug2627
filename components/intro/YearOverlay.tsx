@@ -84,6 +84,8 @@ export default function YearOverlay({
             <img
               src={mainPhoto}
               alt=""
+              loading="eager"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover blur-xl opacity-35 scale-110 pointer-events-none"
             />
 
@@ -92,6 +94,8 @@ export default function YearOverlay({
             <img
               src={mainPhoto}
               alt={`${stop.year} milestone photo`}
+              loading="eager"
+              decoding="async"
               className="relative z-10 h-full w-full object-contain transition-transform duration-500 group-hover:scale-102"
             />
 
