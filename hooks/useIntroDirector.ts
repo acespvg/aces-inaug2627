@@ -220,17 +220,34 @@ export function useIntroDirector({
     rocket.setPosition(anchor);
     rocket.setFlame(false);
 
-    // Initial camera transition framing Pune (2017-18)
-    globeApi.pointOfView({ lat: ACES_HOME.lat - 3, lng: ACES_HOME.lng, altitude: 1.65 }, 1000);
+    setState((prev) => ({
+      ...prev,
+      stage: "orbit_entry",
+      activeStop: null,
+      revolvingTargetIndex: null,
+      isPlaying: true,
+    }));
 
-    // Play landing confirmation chime when rocket first arrives at Pune (2017-18)
-    const timer = setTimeout(() => {
+    // Start in wide high orbit showing the glowing globe initializing
+    globeApi.pointOfView({ lat: 25, lng: 40, altitude: 2.8 }, 0);
+
+    // Smoothly zoom in to Pune over 1.8 seconds
+    const povTimer = setTimeout(() => {
+      globeApi.pointOfView({ lat: ACES_HOME.lat - 3, lng: ACES_HOME.lng, altitude: 1.65 }, 1600);
+    }, 500);
+
+    // After globe initialization and Pune lock: play chime and display 2017-18
+    const stopTimer = setTimeout(() => {
       sound.playYearArrivalChime();
       playYearStop(0, false);
-    }, 600);
+    }, 2200);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(povTimer);
+      clearTimeout(stopTimer);
+    };
   }, [active, globeApi, rocket, playYearStop]);
+
 
 
   // Controls

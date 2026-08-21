@@ -39,7 +39,7 @@ const HUB_LOCATIONS = [
 
 // 1b. ACES home node — where the rocket launches from and returns to every
 // year. Styled distinctly (gold, bigger) from the generic cyber hubs above.
-export const ACES_HOME = { name: "ACES · Pune", lat: 18.5204, lng: 73.8567, isHome: true };
+export const ACES_HOME = { name: "ACES · PVGCOET&M", lat: 18.5204, lng: 73.8567, isHome: true };
 
 // 2a. Global High-Altitude 3D Network Arcs
 const HIGH_ALTITUDE_ARCS = [
@@ -308,18 +308,20 @@ export default function CyberGlobe({ onReady }: CyberGlobeProps) {
       globeMaterial.needsUpdate       = true;
     }
 
-    // ── Orbit controls ──
+    // ── Orbit controls (Cinematic Autonomous Director) ──
     const controls = globeObj.controls?.();
     if (controls) {
       controls.autoRotate      = true;
       controls.autoRotateSpeed = 0.70;
       controls.enableZoom      = false;
       controls.enablePan       = false;
+      controls.enableRotate    = false;
       controls.enableDamping   = true;
       controls.dampingFactor   = 0.05;
       controls.minPolarAngle   = Math.PI * 0.18;
       controls.maxPolarAngle   = Math.PI * 0.82;
     }
+
 
     if (globeObj.pointOfView) {
       globeObj.pointOfView({ lat: 15, lng: 12, altitude: 2.0 }, 0);
@@ -606,15 +608,8 @@ export default function CyberGlobe({ onReady }: CyberGlobeProps) {
           return el;
         }}
       />
-
-      {/* Subtle drag hint */}
-      <div className="absolute bottom-4 z-20 pointer-events-none flex items-center justify-center">
-        <div className="px-4 py-1.5 rounded-full bg-purple-950/40 border border-purple-500/30 text-purple-200/70 font-sans text-xs tracking-widest flex items-center gap-2 backdrop-blur-md shadow-[0_0_18px_rgba(168,85,247,0.15)]">
-          <span className="text-purple-400">←</span>
-          <span>Drag to Rotate</span>
-          <span className="text-purple-400">→</span>
-        </div>
-      </div>
     </div>
   );
 }
+
+

@@ -19,9 +19,9 @@ const CyberGlobe = dynamic(() => import("./CyberGlobe"), {
   loading: () => <CyberGlobeSkeleton />,
 });
 
-const ROCKET_MODEL_URL = "/models/rocket.glb";
+const ROCKET_MODEL_URL = "/models/rocket.obj";
 
-// ── Big 3D ISRO-Style Safety Flip Cover & Big Red Punch Button (Centered & Auto-Armed) ──
+// ── Ultra-Tactile 3D Master ISRO Launch Actuator / Hydraulic Punch Plunger ──
 function ISROPunchButton({
   label,
   sublabel,
@@ -35,8 +35,10 @@ function ISROPunchButton({
 }) {
   const [isArmed, setIsArmed] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
+  const [punchShockwave, setPunchShockwave] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
-  // Automatically flip open safety cover when telemetry checks pass
+  // Automatically flip open safety cover with mechanical sound when telemetry checks pass
   useEffect(() => {
     if (autoArmed && !isArmed) {
       sound.playMechanicalClick();
@@ -57,76 +59,146 @@ function ISROPunchButton({
       return;
     }
     setIsPressed(true);
+    setPunchShockwave(true);
     sound.playPunchButton();
+
     setTimeout(() => {
       onPunch();
-    }, 350);
+    }, 450);
   };
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      {/* Big Console Housing */}
-      <div className="relative flex flex-col items-center rounded-3xl border-4 border-slate-700 bg-gradient-to-b from-slate-800 to-slate-950 p-6 sm:p-8 md:p-10 shadow-[0_30px_70px_rgba(0,0,0,0.95),inset_0_2px_4px_rgba(255,255,255,0.2)]">
+    <div className={`relative flex flex-col items-center gap-3 select-none ${isPressed ? "scale-[0.98]" : "scale-100"} transition-transform duration-100`}>
+      
+      {/* ── Outer Heavy Machined Titanium Housing with Corner Hex Bolts ── */}
+      <div className="relative flex flex-col items-center rounded-3xl border-4 border-slate-700/90 bg-gradient-to-b from-slate-900/95 via-slate-950/95 to-black p-6 sm:p-8 md:p-10 shadow-[0_35px_100px_rgba(0,0,0,0.95),inset_0_2px_4px_rgba(255,255,255,0.25)] backdrop-blur-2xl max-w-lg w-full overflow-hidden">
         
-        {/* Top Caution Header */}
-        <div className="mb-4 flex items-center justify-between w-full border-b border-slate-700 pb-3">
-          <div className="flex items-center gap-2">
-            <span className={`h-3 w-3 rounded-full ${isArmed ? "bg-red-500 animate-ping" : "bg-amber-400"}`} />
-            <span className="font-mono text-xs sm:text-sm uppercase font-bold tracking-widest text-slate-300">
-              ISRO / ACES LAUNCH CONSOLE
+        {/* Corner Hex Bolts */}
+        <div className="absolute top-3 left-3 h-3.5 w-3.5 rounded-full border border-slate-600 bg-slate-800 shadow-inner flex items-center justify-center">
+          <div className="h-1.5 w-0.5 bg-slate-500 rotate-45" />
+        </div>
+        <div className="absolute top-3 right-3 h-3.5 w-3.5 rounded-full border border-slate-600 bg-slate-800 shadow-inner flex items-center justify-center">
+          <div className="h-1.5 w-0.5 bg-slate-500 -rotate-45" />
+        </div>
+        <div className="absolute bottom-3 left-3 h-3.5 w-3.5 rounded-full border border-slate-600 bg-slate-800 shadow-inner flex items-center justify-center">
+          <div className="h-1.5 w-0.5 bg-slate-500 -rotate-45" />
+        </div>
+        <div className="absolute bottom-3 right-3 h-3.5 w-3.5 rounded-full border border-slate-600 bg-slate-800 shadow-inner flex items-center justify-center">
+          <div className="h-1.5 w-0.5 bg-slate-500 rotate-45" />
+        </div>
+
+        {/* Top Caution Status Strip */}
+        <div className="mb-4 flex items-center justify-between w-full border-b border-slate-700/80 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className={`h-3 w-3 rounded-full ${isArmed ? "bg-red-500 animate-ping shadow-[0_0_12px_#ef4444]" : "bg-amber-400"}`} />
+            <span className="font-mono text-xs sm:text-sm uppercase font-black tracking-widest text-slate-200">
+              ACES ACTUATOR
             </span>
           </div>
-          <span className={`font-mono text-xs sm:text-sm font-bold px-3 py-1 rounded ${isArmed ? "bg-red-950 text-red-400 border border-red-500/50 animate-pulse" : "bg-amber-950 text-amber-400 border border-amber-500/40"}`}>
-            {isArmed ? "● ARMED & READY" : "○ PRE-LAUNCH CHECK"}
+          <span className={`font-mono text-[11px] sm:text-xs font-black px-3 py-1 rounded tracking-wider uppercase ${
+            isArmed
+              ? "bg-red-950 text-red-400 border border-red-500/60 shadow-[0_0_15px_rgba(239,68,68,0.4)] animate-pulse"
+              : "bg-amber-950 text-amber-400 border border-amber-500/40"
+          }`}>
+            {isArmed ? "● ARMED & READY" : "○ TELEMETRY ARMED"}
           </span>
         </div>
 
-        {/* The Big 3D Switch / Flip Cover Area */}
-        <div className="relative my-4 flex h-44 w-52 sm:h-48 sm:w-56 items-center justify-center">
+        {/* ── Twin Telemetry Pressure & Vector Readout Meters ── */}
+        <div className="grid grid-cols-2 gap-3 w-full mb-3">
+          {/* Pressure Gauge */}
+          <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-1.5">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">CRYO PSI</span>
+            <span className="font-mono text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-ping" />
+              4500 MAX
+            </span>
+          </div>
+          {/* Reactor Vector */}
+          <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/80 px-3 py-1.5">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">THRUST VEC</span>
+            <span className="font-mono text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              100% LOCKED
+            </span>
+          </div>
+        </div>
+
+        {/* ── 3D Switch / Flip Hazard Guard & Plunger Area ── */}
+        <div className="relative my-4 flex h-48 w-56 sm:h-52 sm:w-60 items-center justify-center">
           
-          {/* Flip-up Hazard Guard Cover */}
+          {/* Rotating Laser Reticle Rings (Active when armed) */}
+          {isArmed && (
+            <>
+              <div className="pointer-events-none absolute h-48 w-48 rounded-full border border-dashed border-red-500/40 animate-[spin_10s_linear_infinite]" />
+              <div className="pointer-events-none absolute h-44 w-44 rounded-full border border-dotted border-red-400/30 animate-[spin_6s_linear_infinite_reverse]" />
+              <div className="pointer-events-none absolute h-40 w-40 rounded-full bg-red-600/10 blur-xl animate-pulse" />
+            </>
+          )}
+
+          {/* Shockwave Burst Ripple on Punch */}
+          {punchShockwave && (
+            <div className="pointer-events-none absolute inset-0 rounded-full border-4 border-red-500 animate-ping opacity-80" />
+          )}
+
+          {/* Flip-up Hazard Guard Cover (Physical Heavy Industrial Striping) */}
           <div
             onClick={handleFlipCover}
             title={isArmed ? "Safety cover open" : "Click to flip open safety cover"}
-            className={`absolute top-0 z-20 flex h-36 w-44 sm:h-40 sm:w-48 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-yellow-400/80 bg-[repeating-linear-gradient(45deg,#f59e0b,#f59e0b_14px,#1e293b_14px,#1e293b_28px)] shadow-2xl transition-all duration-500 origin-top ${
+            className={`absolute top-0 z-30 flex h-36 w-44 sm:h-40 sm:w-48 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-yellow-400/90 bg-[repeating-linear-gradient(45deg,#f59e0b,#f59e0b_14px,#0f172a_14px,#0f172a_28px)] shadow-2xl transition-all duration-500 origin-top ${
               isArmed
-                ? "-rotate-x-120 -translate-y-10 opacity-40 hover:opacity-80 scale-90"
-                : "rotate-x-0 translate-y-0 opacity-100 hover:scale-102"
+                ? "-rotate-x-120 -translate-y-12 opacity-35 hover:opacity-80 scale-90"
+                : "rotate-x-0 translate-y-0 opacity-100 hover:scale-102 shadow-[0_15px_30px_rgba(245,158,11,0.3)]"
             }`}
           >
-            <div className="rounded-xl bg-black/90 px-4 py-2 text-center shadow">
-              <span className="font-mono text-xs sm:text-sm font-black uppercase tracking-wider text-yellow-300">
+            <div className="rounded-xl bg-black/95 px-4 py-2 text-center shadow border border-yellow-500/50">
+              <span className="font-mono text-xs sm:text-sm font-black uppercase tracking-widest text-yellow-300">
                 {isArmed ? "COVER OPEN" : "SAFETY ARMED"}
               </span>
             </div>
           </div>
 
-          {/* Big 3D Red Punch Button */}
+          {/* ── 3D Heavy Hydraulic Crimson Industrial Master Punch Plunger ── */}
           <button
+            type="button"
             onClick={handlePunch}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
             disabled={!isArmed}
-            className={`group relative flex h-36 w-36 sm:h-40 sm:w-40 items-center justify-center rounded-full border-4 border-red-800 bg-gradient-to-b from-red-500 via-red-600 to-red-900 shadow-[0_20px_40px_rgba(220,38,38,0.8),inset_0_4px_8px_rgba(255,255,255,0.4)] transition-all duration-150 active:scale-95 ${
+            className={`group relative flex h-36 w-36 sm:h-42 sm:w-42 items-center justify-center rounded-full border-4 border-red-950 bg-gradient-to-b from-red-500 via-red-700 to-red-950 transition-all duration-150 ${
               isArmed
-                ? "cursor-pointer hover:scale-105 hover:shadow-[0_0_60px_rgba(239,68,68,0.95)]"
-                : "cursor-not-allowed opacity-40 grayscale"
-            } ${isPressed ? "translate-y-2 scale-90 shadow-inner" : ""}`}
+                ? "cursor-pointer hover:scale-105 shadow-[0_20px_60px_rgba(220,38,38,0.9),inset_0_4px_8px_rgba(255,255,255,0.4)]"
+                : "cursor-not-allowed opacity-40 grayscale shadow-none"
+            } ${
+              isPressed
+                ? "translate-y-4 scale-90 shadow-inner bg-gradient-to-b from-red-900 to-black"
+                : "translate-y-0"
+            }`}
           >
-            <div className="flex h-28 w-28 sm:h-32 sm:w-32 flex-col items-center justify-center rounded-full bg-gradient-to-tr from-red-700 to-red-500 p-2 text-center shadow-inner">
-              <span className="text-3xl sm:text-4xl">🔥</span>
-              <span className="font-mono text-xs sm:text-sm font-black uppercase tracking-wider text-white drop-shadow">
-                PUNCH
-              </span>
+
+            {/* Outer Cast-Steel Plunger Bevel */}
+            <div className="flex h-28 w-28 sm:h-34 sm:w-34 flex-col items-center justify-center rounded-full border-2 border-red-400/50 bg-gradient-to-tr from-red-800 via-red-600 to-red-500 p-3 text-center shadow-inner">
+              
+              {/* Inner Pulsing Reactor Core */}
+              <div className={`flex flex-col items-center justify-center rounded-full h-full w-full ${isArmed ? "animate-pulse" : ""}`}>
+                <span className="font-mono text-base sm:text-xl font-black uppercase tracking-[0.25em] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                  PUNCH
+                </span>
+                <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-widest text-red-200 mt-0.5">
+                  TO LAUNCH
+                </span>
+              </div>
             </div>
           </button>
         </div>
 
-        {/* Bottom Status Label */}
-        <div className="mt-3 text-center">
-          <p className="font-mono text-base sm:text-lg font-black uppercase tracking-wider text-white">
-            {label}
+        {/* Bottom Status & Instruction Label */}
+        <div className="mt-2 text-center">
+          <p className="font-mono text-sm sm:text-base font-black uppercase tracking-wider text-white">
+            {isArmed ? "READY FOR IGNITION" : label}
           </p>
-          <p className="font-mono text-xs sm:text-sm text-slate-400 mt-1">
-            {isArmed ? "Cover open · Punch the red button to launch!" : sublabel}
+          <p className="font-mono text-xs text-slate-400 mt-0.5">
+            {isArmed ? "Punch the master crimson actuator to initiate liftoff!" : sublabel}
           </p>
         </div>
       </div>
@@ -136,10 +208,10 @@ function ISROPunchButton({
 
 export default function IntroExperience() {
   // Experience Stages:
-  // 1. "intro"  -> Ultra-Clean Start Screen with Big Checklist & Centered Big 3D Punch Button
-  // 2. "land"   -> 3D Launchpad on grass land with automated 3.. 2.. 1.. liftoff into space
-  // 3. "orbit"  -> 3D CyberGlobe in space with single big photo (left) & large readable UFO message (right)
-  const [stage, setStage] = useState<"intro" | "land" | "orbit">("intro");
+  // 1. "launchpad" -> Full 3D Animated Launchpad with live rocket in background & console in foreground
+  // 2. "orbit"     -> 3D CyberGlobe in space with single big photo (left) & large readable UFO message (right)
+  const [stage, setStage] = useState<"launchpad" | "orbit">("launchpad");
+  const [isLaunchPunched, setIsLaunchPunched] = useState<boolean>(false);
 
   const [globeApi, setGlobeApi] = useState<GlobeApi | null>(null);
   const [rocketController, setRocketController] = useState<RocketController | null>(null);
@@ -148,7 +220,7 @@ export default function IntroExperience() {
   const [checkedItems, setCheckedItems] = useState<number>(0);
 
   useEffect(() => {
-    if (stage === "intro") {
+    if (stage === "launchpad" && !isLaunchPunched) {
       sound.init();
       const interval = setInterval(() => {
         setCheckedItems((prev) => {
@@ -161,7 +233,7 @@ export default function IntroExperience() {
       }, 500);
       return () => clearInterval(interval);
     }
-  }, [stage]);
+  }, [stage, isLaunchPunched]);
 
   // Setup globe when in orbit stage
   const handleGlobeReady = useCallback((api: GlobeApi) => {
@@ -185,7 +257,7 @@ export default function IntroExperience() {
   });
 
   const handleStartLaunch = () => {
-    setStage("land");
+    setIsLaunchPunched(true);
   };
 
   const handleLiftoffComplete = () => {
@@ -194,7 +266,7 @@ export default function IntroExperience() {
 
   const checklist = [
     "Cryogenic Propellant Loaded & Pressurized",
-    "Pune Ground Station Telemetry Linked (18.5204° N, 73.8567° E)",
+    "PVGCOET&M Ground Station Telemetry Linked (18.5204° N, 73.8567° E)",
     "Inertial Guidance & 360° Orbital Vector Programmed",
     "Range Safety Clearance Granted for ACES",
   ];
@@ -202,84 +274,103 @@ export default function IntroExperience() {
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#06020c] font-sans select-none">
       {/* ═══════════════════════════════════════════════════════════════ */}
-      {/* ── 1. STAGE: ULTRA-CLEAN START SCREEN (BIG CHECKLIST & BUTTON) ── */}
+      {/* ── 1. STAGE: LIVE 3D ANIMATED LAUNCHPAD & MISSIONS CONSOLE ── */}
       {/* ═══════════════════════════════════════════════════════════════ */}
-      {stage === "intro" && (
-        <div className="relative h-full w-full flex items-center justify-center p-6 bg-[#06020c] overflow-y-auto">
-          {/* Cosmic energy background aura */}
-          <div className="pointer-events-none absolute h-[750px] w-[750px] rounded-full bg-gradient-to-tr from-purple-800/30 via-indigo-600/25 to-amber-500/20 blur-[160px] animate-pulse-glow" />
-
-          {/* Centered Column: Big Checklist + Big 3D Punch Button */}
-          <div className="flex flex-col items-center text-center max-w-2xl w-full z-10 space-y-8 my-auto">
-            
-            {/* Big Pre-Launch Telemetry Checklist */}
-            <div className="w-full rounded-3xl border-2 border-purple-500/40 bg-black/85 p-6 sm:p-8 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] space-y-4 text-left">
-              <div className="flex items-center justify-between border-b border-purple-500/30 pb-3">
-                <span className="font-mono text-sm sm:text-base uppercase tracking-widest text-cyan-300 font-black flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-cyan-400 animate-ping" />
-                  PRE-LAUNCH TELEMETRY CHECKLIST
-                </span>
-                <span className="font-mono text-xs text-purple-300 font-bold">
-                  {checkedItems} / 4 VERIFIED
-                </span>
-              </div>
-
-              <div className="space-y-3 font-mono text-sm sm:text-base">
-                {checklist.map((item, idx) => {
-                  const isDone = checkedItems > idx;
-                  return (
-                    <div
-                      key={idx}
-                      className={`flex items-center gap-3 transition-all duration-300 ${
-                        isDone ? "text-emerald-300 font-bold" : "text-slate-500"
-                      }`}
-                    >
-                      <span className={`flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full text-xs font-black shrink-0 ${
-                        isDone ? "bg-emerald-500/25 text-emerald-300 border-2 border-emerald-400" : "bg-slate-800 text-slate-600"
-                      }`}>
-                        {isDone ? "✓" : "○"}
-                      </span>
-                      <span className="leading-snug">{item}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Big Centered 3D ISRO Safety Flip-Cover Master Punch Button */}
-            <div className="pt-2">
-              <ISROPunchButton
-                label="PUNCH TO LAUNCH"
-                sublabel="Telemetry checks in progress…"
-                autoArmed={checkedItems >= 4}
-                onPunch={handleStartLaunch}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      {/* ── 2. STAGE: 3D LAUNCHPAD WITH IMMEDIATE 3.. 2.. 1.. LIFTOFF ── */}
-      {/* ═══════════════════════════════════════════════════════════════ */}
-      {stage === "land" && (
-        <div className="relative h-full w-full animate-fadeIn">
+      {stage === "launchpad" && (
+        <div className="relative h-full w-full">
+          {/* Live 3D LaunchPad Scene (Runs continuously in background) */}
           <LaunchPadScene
+            isLaunchTriggered={isLaunchPunched}
             onLiftoffComplete={handleLiftoffComplete}
           />
+
+          {/* Foreground 3D Console (Visible in Standby, fades out when Punched) */}
+          {!isLaunchPunched && (
+            <div className="absolute inset-0 z-30 flex items-center justify-center p-6 bg-black/35 backdrop-blur-[2px] transition-all duration-500 overflow-y-auto animate-fadeIn">
+              <div className="flex flex-col items-center text-center max-w-2xl w-full space-y-8 my-auto">
+                
+                {/* Big Pre-Launch Telemetry Checklist */}
+                <div className="w-full rounded-3xl border-2 border-purple-500/40 bg-black/85 p-6 sm:p-8 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.95)] space-y-4 text-left">
+                  <div className="flex items-center justify-between border-b border-purple-500/30 pb-3">
+                    <span className="font-mono text-sm sm:text-base uppercase tracking-widest text-cyan-300 font-black flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-cyan-400 animate-ping" />
+                      PRE-LAUNCH TELEMETRY CHECKLIST
+                    </span>
+                    <span className="font-mono text-xs text-purple-300 font-bold">
+                      {checkedItems} / 4 VERIFIED
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 font-mono text-sm sm:text-base">
+                    {checklist.map((item, idx) => {
+                      const isDone = checkedItems > idx;
+                      return (
+                        <div
+                          key={idx}
+                          className={`flex items-center gap-3 transition-all duration-300 ${
+                            isDone ? "text-emerald-300 font-bold" : "text-slate-500"
+                          }`}
+                        >
+                          <span className={`flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full text-xs font-black shrink-0 ${
+                            isDone ? "bg-emerald-500/25 text-emerald-300 border-2 border-emerald-400" : "bg-slate-800 text-slate-600"
+                          }`}>
+                            {isDone ? "✓" : "○"}
+                          </span>
+                          <span className="leading-snug">{item}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Big Centered 3D ISRO Master Launch Actuator with Live Telemetry Meters */}
+                <div className="pt-2 flex justify-center w-full">
+                  <ISROPunchButton
+                    label="PUNCH TO LAUNCH"
+                    sublabel="Telemetry checks in progress…"
+                    autoArmed={checkedItems >= 4}
+                    onPunch={handleStartLaunch}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
+
       {/* ═══════════════════════════════════════════════════════════════ */}
-      {/* ── 3. STAGE: 3D CYBER GLOBE & 360° ORBITAL TIMELINE ── */}
+      {/* ── 2. STAGE: 3D CYBER GLOBE & 360° ORBITAL TIMELINE ── */}
       {/* ═══════════════════════════════════════════════════════════════ */}
       {stage === "orbit" && (
         <div className="relative h-full w-full animate-fadeIn">
           {/* 3D Cyber Globe in Center */}
           <CyberGlobe onReady={handleGlobeReady} />
 
+          {/* Orbital Entry: Initializing Globe & Orbit Telemetry HUD */}
+          {state.stage === "orbit_entry" && (
+            <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center animate-fadeIn">
+              <div className="flex flex-col items-center gap-4 rounded-3xl border-2 border-purple-500/50 bg-black/85 p-8 sm:p-10 shadow-[0_0_80px_rgba(168,85,247,0.45)] backdrop-blur-2xl">
+                <div className="relative flex h-16 w-16 items-center justify-center">
+                  <div className="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400 animate-spin" />
+                  <div className="absolute inset-2 rounded-full border border-purple-400/60 animate-ping" />
+                  <div className="h-4 w-4 rounded-full bg-cyan-400 shadow-[0_0_18px_#38bdf8]" />
+                </div>
+                <div className="text-center space-y-1.5">
+                  <p className="font-mono text-sm sm:text-base font-black uppercase tracking-[0.25em] text-cyan-300 animate-pulse">
+                    INITIALIZING GLOBE & ORBITAL TELEMETRY...
+                  </p>
+                  <p className="font-mono text-xs text-purple-300/80 tracking-widest uppercase">
+                    ACQUIRING GLOBAL CYBER HUBS & LOCKING PUNE STATION
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Time Travel Warp HUD during 360° revolutions */}
           {state.stage === "year_revolve" && (
+
             <TimeWarpOverlay
               targetYear={
                 state.revolvingTargetIndex !== null && TIMELINE_STOPS[state.revolvingTargetIndex]

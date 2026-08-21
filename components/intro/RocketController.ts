@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import gsap from "gsap";
+import { customizeRocketModel } from "@/lib/rocket-customizer";
 
 /**
  * Advanced Rocket Controller for the 3D Space/Orbit stage.
@@ -88,26 +89,32 @@ export class RocketController {
   }
 
   async load(url: string) {
-    const loader = new GLTFLoader();
-    const gltf = await loader.loadAsync(url);
-    const model = gltf.scene;
+    let model: THREE.Object3D;
+    if (url.endsWith(".obj")) {
+      const { OBJLoader } = await import("three/examples/jsm/loaders/OBJLoader.js");
+      const loader = new OBJLoader();
+      model = await loader.loadAsync(url);
+      customizeRocketModel(model);
+    } else {
+      const loader = new GLTFLoader();
+      const gltf = await loader.loadAsync(url);
+      model = gltf.scene;
+    }
 
-    // Measure raw bounding box to properly scale
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z);
 
-    // Target height: 5.5 units (proportional to globe radius 100)
-    const scaleFactor = 5.5 / maxDim;
+    // Target height: 4.2 units (proportional to globe radius 100)
+    const scaleFactor = 4.2 / maxDim;
     model.scale.setScalar(scaleFactor);
-
-    // Align rocket model so nose points along local +Y/forward
-    model.rotation.set(Math.PI / 2, 0, 0);
-    model.position.set(0, 0, 0);
+    model.position.set(-center.x * scaleFactor, -center.y * scaleFactor, -center.z * scaleFactor);
 
     this.modelGroup.add(model);
     this.loaded = true;
   }
+
 
   isLoaded() {
     return this.loaded;
